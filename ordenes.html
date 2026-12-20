@@ -672,11 +672,9 @@ async function init() {
 }
 
 init();
-    function verHojaVida() {
-  if (!ordenActual) return;
-  const placa = (ordenActual.placa || '').trim();
-  if (!placa) { msg('⚠️ Esta orden no tiene placa registrada.', 'err', 'msg2'); return; }
-  window.location.href = 'hojadevida.html?placa=' + encodeURIComponent(placa);
+    function verHojaVidaMoto() {
+  if (!motoActual || !motoActual.placa) { alert('⚠️ Esta moto no tiene placa registrada.'); return; }
+  window.location.href = 'hojadevida.html?placa=' + encodeURIComponent(motoActual.placa);
     }
 </script>
 </body>
