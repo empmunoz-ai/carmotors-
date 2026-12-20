@@ -203,15 +203,14 @@
         <label class="fl">Abono inicial ($)</label>
         <input type="number" id="dabono" placeholder="0 = fiado completo"/>
       </div>
-    </div>
-    <div class="acc">
+        <div class="acc">
   <button class="btnsmall" onclick="volverLista()">← VOLVER</button>
   <button class="btnsmall btngreen" id="btnconvertir" style="display:none" onclick="convertirVenta()">💰 COBRAR</button>
   <button class="btnsmall" style="background:#1a2a3a;color:var(--steel);border:1px solid var(--border)" onclick="asignarDueno()">👤 Dueño</button>
+  <button class="btnsmall" style="background:#1a2a3a;color:var(--steel);border:1px solid var(--border)" onclick="verHojaVida()">📋 Hoja de vida</button>
   <button class="btnsmall btnred" onclick="eliminarOrden()">🗑️ ELIMINAR</button>
-  <button class="btnsmall" style="background:#1a2a3a;color:var(--steel);border:1px solid var(--border)" onclick="verHojaVidaMoto()">📋 Hoja de vida</button>
   <button class="btnsmall" style="background:#1a3d2b;color:var(--green);border:1px solid #2a6040" onclick="enviarPresupuesto()">📲 Presupuesto</button>
-    </div>
+        </div>
    
     
   
@@ -672,10 +671,14 @@ async function init() {
 }
 
 init();
-    function verHojaVidaMoto() {
-  if (!motoActual || !motoActual.placa) { alert('⚠️ Esta moto no tiene placa registrada.'); return; }
-  window.location.href = 'hojadevida.html?placa=' + encodeURIComponent(motoActual.placa);
+
+    function verHojaVida() {
+  if (!ordenActual) return;
+  const placa = (ordenActual.placa || '').trim();
+  if (!placa) { msg('⚠️ Esta orden no tiene placa registrada.', 'err', 'msg2'); return; }
+  window.location.href = 'hojadevida.html?placa=' + encodeURIComponent(placa);
     }
+    
 </script>
 </body>
 </html>
