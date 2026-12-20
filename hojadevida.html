@@ -85,7 +85,7 @@ const fmt = n => '$' + Number(n || 0).toLocaleString('es-CO');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fecha = iso => iso ? new Date(iso).toLocaleDateString('es-CO', { day:'2-digit', month:'short', year:'numeric', timeZone:'America/Bogota' }) : '—';
 
-const ESTADOS = { abierta:'Abierta', proceso:'En proceso', terminada:'Terminada' };
+const ESTADOS = { abierta:'Abierta', proceso:'En proceso', terminada:'Terminada', pagada:'Pagada' };
 
 function mostrarError(texto) {
   document.getElementById('msg-area').innerHTML = `<div class="msg">${esc(texto)}</div>`;
