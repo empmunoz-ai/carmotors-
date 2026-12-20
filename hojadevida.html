@@ -145,7 +145,8 @@ async function cargarHojaVida(placa) {
 
   // 4. Resumen
   const terminadas = ordenes.filter(o => o.estado === 'terminada' || o.estado === 'pagada');
-  const totalInvertido = terminadas.reduce((s, o) => s + Number(o.total || 0), 0);
+    const totalDe = o => (itemsPorOrden[o.id] || []).reduce((s, it) => s + Number(it.subtotal || 0), 0) || Number(o.total || 0);
+  const totalInvertido = terminadas.reduce((s, o) => s + totalDe(o), 0);
   const ultimoServicio = terminadas.length ? terminadas[0].creado_en : null;
   const dueno = moto.clientes ? moto.clientes.nombre : 'Sin dueño registrado';
 
@@ -194,7 +195,7 @@ function renderEvento(o, items) {
         <span class="badge ${badgeClase}">${esc(ESTADOS[o.estado] || o.estado)}</span>
       </div>
       ${items_html}
-      <div class="ev-total">Total: ${fmt(o.total)}</div>
+            <div class="ev-total">Total: ${fmt(items.reduce((s, it) => s + Number(it.subtotal || 0), 0) || o.total)}</div>
     </div>`;
 }
 
