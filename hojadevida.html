@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+  <meta http-equiv="Pragma" content="no-cache"/>
+  <meta http-equiv="Expires" content="0"/>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CARMOTORS — Hoja de vida</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { --navy:#1B3A5C; --steel:#4A8FB5; --red:#C0392B; --orange:#E8821A; --cream:#F5F0E8; --dark:#0f2236; --card:#1e3f60; --border:#2a5278; --text:#d4e8f5; --muted:#7aaec8; --green:#5ddb8c; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--dark); color:var(--text); font-family:'IBM Plex Sans',sans-serif; min-height:100vh; padding-bottom:40px; }
+    header { background:var(--navy); border-bottom:2px solid var(--orange); padding:14px 20px; display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:99; }
+    .lm { width:36px; height:36px; background:var(--dark); clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%); display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--orange); flex-shrink:0; }
+    h1 { font-family:'Rajdhani',sans-serif; font-size:22px; font-weight:700; letter-spacing:2px; color:var(--cream); }
+    main { padding:16px; max-width:800px; margin:0 auto; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:16px; }
+    .ctitle { font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:600; color:var(--orange); margin-bottom:12px; text-transform:uppercase; }
+    .moto-nom { font-family:'Rajdhani',sans-serif; font-size:24px; font-weight:700; color:var(--cream); }
+    .moto-sub { font-size:13px; color:var(--muted); margin-top:4px; line-height:1.6; }
+    .placa { display:inline-block; font-family:'Rajdhani',sans-serif; font-size:18px; font-weight:700; letter-spacing:2px; color:var(--dark); background:var(--orange); padding:2px 10px; border-radius:4px; margin-top:8px; }
+    .stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:16px; }
+    .stat { background:var(--dark); border:1px solid var(--border); border-radius:8px; padding:10px; text-align:center; }
+    .stat .val { font-family:'Rajdhani',sans-serif; font-size:20px; font-weight:700; color:var(--cream); }
+    .stat .lbl { font-size:11px; color:var(--muted); margin-top:2px; }
+    .search-row { display:flex; gap:8px; }
+    .search-row input { flex:1; background:var(--dark); border:1px solid var(--border); border-radius:6px; padding:9px 12px; color:var(--text); font-size:14px; outline:none; text-transform:uppercase; }
+    .search-row button { background:var(--orange); border:none; border-radius:6px; padding:9px 16px; font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; color:var(--dark); cursor:pointer; }
+    .linea { position:relative; padding-left:22px; }
+    .linea::before { content:''; position:absolute; left:6px; top:6px; bottom:6px; width:2px; background:var(--border); }
+    .evento { position:relative; margin-bottom:14px; }
+    .evento::before { content:''; position:absolute; left:-21px; top:16px; width:12px; height:12px; border-radius:50%; background:var(--dark); border:2px solid var(--steel); }
+    .evento.terminada::before { border-color:var(--green); }
+    .evento.abierta::before { border-color:var(--orange); }
+    .ev-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+    .ev-fecha { font-size:12px; color:var(--muted); }
+    .ev-desc { font-family:'Rajdhani',sans-serif; font-size:16px; font-weight:700; color:var(--cream); margin-top:2px; }
+    .badge { font-size:11px; font-weight:700; padding:3px 8px; border-radius:20px; text-transform:uppercase; white-space:nowrap; }
+    .b-terminada { background:#1a3d2b; color:var(--green); }
+    .b-proceso { background:#103040; color:var(--steel); }
+    .b-abierta { background:#3d2a10; color:var(--orange); }
+    .items { margin-top:8px; background:var(--dark); border:1px solid var(--border); border-radius:8px; padding:8px 10px; }
+    .item { display:flex; justify-content:space-between; gap:8px; font-size:13px; padding:5px 0; border-bottom:1px solid var(--border); }
+    .item:last-child { border-bottom:none; }
+    .item .nom { color:var(--cream); }
+    .item .det { font-size:11px; color:var(--muted); }
+    .item .pre { color:var(--orange); font-family:'Rajdhani',sans-serif; font-weight:700; white-space:nowrap; }
+    .ev-total { text-align:right; font-family:'Rajdhani',sans-serif; font-size:15px; font-weight:700; color:var(--orange); margin-top:6px; }
+    .msg { padding:12px; border-radius:6px; font-size:14px; background:#3d1a1a; color:#e07070; border:1px solid #6a2a2a; margin-bottom:12px; }
+    .empty { text-align:center; padding:30px 20px; color:var(--muted); font-size:14px; }
+    .loading { text-align:center; padding:30px; color:var(--muted); font-size:13px; }
+    @media (max-width:480px) { .stats { grid-template-columns:1fr 1fr; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="lm">📋</div>
+  <h1>HOJA DE VIDA</h1>
+</header>
+
+<main>
+  <div class="card">
+    <div class="ctitle">🔍 Buscar moto por placa</div>
+    <div class="search-row">
+      <input type="text" id="busca-placa" placeholder="Ej: ELL55E" maxlength="10"/>
+      <button onclick="buscar()">VER</button>
+    </div>
+  </div>
+
+  <div id="msg-area"></div>
+  <div id="contenido"></div>
+</main>
+
+<script>
+const SUPABASE_URL = 'https://ozpinusbfjjuvkcgkpgr.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im96cGludXNiZmpqdXZrY2drcGdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc1OTU1NjAsImV4cCI6MjA5MzE3MTU2MH0.AGWaOo4RWnOCt9WlIwL1OFBsFTcKlV4mdFI5ytSpLbs';
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const fmt = n => '$' + Number(n || 0).toLocaleString('es-CO');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fecha = iso => iso ? new Date(iso).toLocaleDateString('es-CO', { day:'2-digit', month:'short', year:'numeric', timeZone:'America/Bogota' }) : '—';
+
+const ESTADOS = { abierta:'Abierta', proceso:'En proceso', terminada:'Terminada' };
+
+function mostrarError(texto) {
+  document.getElementById('msg-area').innerHTML = `<div class="msg">${esc(texto)}</div>`;
+}
+function limpiarError() {
+  document.getElementById('msg-area').innerHTML = '';
+}
+
+async function buscar() {
+  const placa = document.getElementById('busca-placa').value.trim().toUpperCase();
+  if (!placa) { mostrarError('⚠️ Escribe una placa.'); return; }
+  const url = new URL(window.location.href);
+  url.searchParams.set('placa', placa);
+  window.history.replaceState({}, '', url);
+  cargarHojaVida(placa);
+}
+
+async function cargarHojaVida(placa) {
+  limpiarError();
+  document.getElementById('busca-placa').value = placa;
+  const cont = document.getElementById('contenido');
+  cont.innerHTML = '<div class="loading">Cargando...</div>';
+
+  // 1. Moto (con dueño actual)
+  const mRes = await db.from('motos')
+    .select('id, marca, modelo, color, anio, placa, clientes(nombre)')
+    .ilike('placa', placa)
+    .limit(1);
+  if (mRes.error) { cont.innerHTML = ''; mostrarError('❌ ' + mRes.error.message); return; }
+  const moto = mRes.data && mRes.data[0];
+  if (!moto) {
+    cont.innerHTML = '<div class="card"><div class="empty">No encontramos una moto con esa placa.</div></div>';
+    return;
+  }
+
+  // 2. Órdenes de esa moto, más reciente primero
+  const oRes = await db.from('ordenes_trabajo')
+    .select('id, descripcion, estado, total, creado_en')
+    .eq('moto_id', moto.id)
+    .order('creado_en', { ascending: false });
+  if (oRes.error) { cont.innerHTML = ''; mostrarError('❌ ' + oRes.error.message); return; }
+  const ordenes = oRes.data || [];
+
+  // 3. Items de esas órdenes (sin costo_unitario: es información interna)
+  let itemsPorOrden = {};
+  if (ordenes.length) {
+    const iRes = await db.from('orden_items')
+      .select('orden_id, tipo, descripcion, cantidad, precio_unitario, subtotal')
+      .in('orden_id', ordenes.map(o => o.id))
+      .order('creado_en', { ascending: true });
+    if (iRes.error) { cont.innerHTML = ''; mostrarError('❌ ' + iRes.error.message); return; }
+    (iRes.data || []).forEach(it => {
+      (itemsPorOrden[it.orden_id] = itemsPorOrden[it.orden_id] || []).push(it);
+    });
+  }
+
+  // 4. Resumen
+  const terminadas = ordenes.filter(o => o.estado === 'terminada');
+  const totalInvertido = terminadas.reduce((s, o) => s + Number(o.total || 0), 0);
+  const ultimoServicio = terminadas.length ? terminadas[0].creado_en : null;
+  const dueno = moto.clientes ? moto.clientes.nombre : 'Sin dueño registrado';
+
+  cont.innerHTML = `
+    <div class="card">
+      <div class="moto-nom">${esc(moto.marca)} ${esc(moto.modelo)}</div>
+      <div class="moto-sub">
+        ${moto.color ? esc(moto.color) + ' · ' : ''}${moto.anio ? esc(moto.anio) : ''}<br/>
+        👤 ${esc(dueno)}
+      </div>
+      <span class="placa">${esc(moto.placa || '—')}</span>
+      <div class="stats">
+        <div class="stat"><div class="val">${terminadas.length}</div><div class="lbl">Servicios terminados</div></div>
+        <div class="stat"><div class="val">${fmt(totalInvertido)}</div><div class="lbl">Total invertido</div></div>
+        <div class="stat"><div class="val">${ultimoServicio ? fecha(ultimoServicio) : '—'}</div><div class="lbl">Último servicio</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle">🛠️ Historial</div>
+      ${ordenes.length ? '<div class="linea">' + ordenes.map(o => renderEvento(o, itemsPorOrden[o.id] || [])).join('') + '</div>'
+        : '<div class="empty">Esta moto todavía no tiene servicios registrados.</div>'}
+    </div>
+  `;
+}
+
+function renderEvento(o, items) {
+  const items_html = items.length
+    ? `<div class="items">${items.map(it => `
+        <div class="item">
+          <div>
+            <div class="nom">${esc(it.descripcion)}</div>
+            <div class="det">${it.tipo === 'repuesto' ? '🔩 Repuesto' : '🔧 Servicio'} · ${esc(it.cantidad)} x ${fmt(it.precio_unitario)}</div>
+          </div>
+          <div class="pre">${fmt(it.subtotal)}</div>
+        </div>`).join('')}</div>`
+    : '';
+  const badgeClase = 'b-' + (o.estado || 'abierta');
+  return `
+    <div class="evento ${esc(o.estado)}">
+      <div class="ev-head">
+        <div>
+          <div class="ev-fecha">${fecha(o.creado_en)}</div>
+          <div class="ev-desc">${esc(o.descripcion || 'Orden de servicio')}</div>
+        </div>
+        <span class="badge ${badgeClase}">${esc(ESTADOS[o.estado] || o.estado)}</span>
+      </div>
+      ${items_html}
+      <div class="ev-total">Total: ${fmt(o.total)}</div>
+    </div>`;
+}
+
+// Al abrir: si la URL trae ?placa=XXX, carga esa moto directamente
+(function init() {
+  const placa = new URLSearchParams(window.location.search).get('placa');
+  if (placa) cargarHojaVida(placa.trim().toUpperCase());
+  document.getElementById('busca-placa').addEventListener('keydown', e => { if (e.key === 'Enter') buscar(); });
+})();
+</script>
+</body>
+</html>
