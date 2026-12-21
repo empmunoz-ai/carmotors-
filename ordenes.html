@@ -168,6 +168,7 @@
       <option value="terminada">✅ Terminada</option>
      <option value="pagada">💰 Pagada</option>
     </select>
+     <div id="box-agregar">
     <label class="fl">Tipo de item</label>
     <select id="dtipo" onchange="chTipo()">
       <option value="servicio">🔧 Servicio</option>
@@ -383,6 +384,9 @@ async function mostrarDetalle(id) {
   document.getElementById('sec-detalle').classList.add('active');
   document.getElementById('det-titulo').textContent = '🏍️ ' + ordenActual.vehiculo + (ordenActual.placa ? ' — ' + ordenActual.placa : '');
   document.getElementById('detstado').value = ordenActual.estado;
+  const bloqueada = ordenActual.estado === 'pagada';
+  document.getElementById('detstado').disabled = bloqueada;
+  document.getElementById('box-agregar').style.display = bloqueada ? 'none' : 'block';
   const info = document.getElementById('det-info');
   info.innerHTML = '';
   const rows = [
