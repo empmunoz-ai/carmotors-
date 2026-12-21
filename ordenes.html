@@ -725,6 +725,8 @@ function aplicarBloqueo() {
   sel.disabled = bloqueada;
   const box = document.getElementById('box-agregar');
   if (box) box.style.display = bloqueada ? 'none' : 'block';
+    const btnRe = document.getElementById('btnreabrir');
+  if (btnRe) btnRe.style.display = bloqueada ? 'inline-block' : 'none';
 }
 </script>
 </body>
