@@ -193,6 +193,7 @@
       <div><label class="fl">Precio ($)</label><input type="number" id="dprecio" placeholder="0"/></div>
     </div>
     <button class="btnmain" style="margin-top:10px;background:#103040;color:var(--steel)" onclick="addItem()">+ AGREGAR ITEM</button>
+     </div>
     <div id="det-items"></div>
     <div id="det-total" class="otbox" style="display:none">
       <div class="otr"><span>Items</span><span id="dcnt">0</span></div>
@@ -211,6 +212,7 @@
   <button class="btnsmall" onclick="volverLista()">← VOLVER</button>      
   <button class="btnsmall" style="background:#1a2a3a;color:var(--steel);border:1px solid var(--border)" onclick="asignarDueno()">👤 Dueño</button>
   <button class="btnsmall" style="background:#1a2a3a;color:var(--steel);border:1px solid var(--border)" onclick="verHojaVida()">📋 Hoja de vida</button>
+  <button id="btnreabrir" class="btnsmall" style="display:none;background:#3d2a10;color:var(--orange);border:1px solid var(--orange)" onclick="reabrirOrden()">🔓 Reabrir</button>
   <button class="btnsmall btnred" onclick="eliminarOrden()">🗑️ ELIMINAR</button>
   <button class="btnsmall" style="background:#1a3d2b;color:var(--green);border:1px solid #2a6040" onclick="enviarPresupuesto()">📲 Presupuesto</button>
         </div>
@@ -684,6 +686,15 @@ init();
   if (!placa) { msg('⚠️ Esta orden no tiene placa registrada.', 'err', 'msg2'); return; }
   window.location.href = 'hojadevida.html?placa=' + encodeURIComponent(placa);
     }
+
+  async function reabrirOrden() {
+  if (!ordenActual) return;
+  if (!confirm('¿Reabrir esta orden? Quedará editable de nuevo.')) return;
+  const res = await db.from('ordenes_trabajo').update({ estado: 'terminada' }).eq('id', ordenActual.id);
+  if (res.error) { msg('❌ ' + res.error.message, 'err', 'msg2'); return; }
+  ordenActual.estado = 'terminada';
+  mostrarDetalle(ordenActual.id);
+  }
     
 </script>
 </body>
