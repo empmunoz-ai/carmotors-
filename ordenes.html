@@ -703,7 +703,29 @@ init();
   ordenActual.estado = 'terminada';
   mostrarDetalle(ordenActual.id);
   }
-    
+
+  const _mostrarDetalleOriginal = mostrarDetalle;
+mostrarDetalle = async function(id) {
+  await _mostrarDetalleOriginal(id);
+  aplicarBloqueo();
+};
+
+function aplicarBloqueo() {
+  const bloqueada = !!ordenActual && ordenActual.estado === 'pagada';
+  const sel = document.getElementById('detstado');
+  sel.querySelectorAll('option[data-temp]').forEach(o => o.remove());
+  if (bloqueada) {
+    const op = document.createElement('option');
+    op.value = 'pagada';
+    op.textContent = '💰 Pagada';
+    op.dataset.temp = '1';
+    sel.appendChild(op);
+  }
+  sel.value = ordenActual ? ordenActual.estado : 'abierta';
+  sel.disabled = bloqueada;
+  const box = document.getElementById('box-agregar');
+  if (box) box.style.display = bloqueada ? 'none' : 'block';
+}
 </script>
 </body>
 </html>
