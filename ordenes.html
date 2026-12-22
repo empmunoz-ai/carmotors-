@@ -570,24 +570,40 @@ function volverLista() {
 }
 async function asignarDueno() {
   if (!ordenActual) { alert('No hay orden activa.'); return; }
-  const box = document.getElementById('box-asignar-dueno');
-  if (box) { box.style.display = box.style.display === 'none' ? 'block' : 'none'; return; }
+  const existente = document.getElementById('box-asignar-dueno');
+  if (existente) { existente.remove(); return; }
+  const r = await db.from('clientes').select('*').order('nombre');
+  clientes = r.data || [];
   const div = document.createElement('div');
   div.id = 'box-asignar-dueno';
   div.className = 'card';
   div.style.marginTop = '12px';
-  let html = '<div class="ctitle">👤 Asignar dueño</div>';
-  html += '<label class="fl">Cliente existente</label>';
-  html += '<select id="sel-dueno"><option value="">Selecciona...</option>';
-  clientes.forEach(c => { html += '<option value="' + c.id + '">' + c.nombre + '</option>'; });
-  html += '</select>';
-  html += '<button class="btnmain" style="margin-top:8px" onclick="confirmarDueno()">✅ ASIGNAR</button>';
-  html += '<div style="text-align:center;margin:10px 0;color:var(--muted);font-size:12px">— o crear nuevo —</div>';
-  html += '<label class="fl">Nombre</label><input type="text" id="nuevo-dueno-nom" placeholder="Juan Perez"/>';
-  html += '<label class="fl">Teléfono</label><input type="text" id="nuevo-dueno-tel" placeholder="3001234567"/>';
-  html += '<button class="btnmain" style="background:#103040;color:var(--steel);margin-top:8px" onclick="crearYAsignarDueno()">➕ CREAR Y ASIGNAR</button>';
-  div.innerHTML = html;
+  div.innerHTML = `
+    <div class="ctitle">👤 Asignar dueño</div>
+    <input type="text" id="buscar-dueno" placeholder="Escribe el nombre..." oninput="filtrarDueno()"/>
+    <div id="lista-dueno" style="max-height:260px;overflow-y:auto;margin-top:8px"></div>
+    <input type="hidden" id="sel-dueno" value=""/>
+    <div id="sel-dueno-txt" style="margin-top:8px;color:var(--muted);font-size:13px">Ningún cliente seleccionado</div>
+    <button class="btnmain" style="margin-top:8px" onclick="confirmarDueno()">✅ ASIGNAR</button>
+    <div style="text-align:center;margin:10px 0;color:var(--muted);font-size:12px">— o crear nuevo —</div>
+    <label class="fl">Nombre</label><input type="text" id="nuevo-dueno-nom" placeholder="Juan Perez"/>
+    <label class="fl">Teléfono</label><input type="text" id="nuevo-dueno-tel" placeholder="3001234567"/>
+    <button class="btnmain" style="background:#103040;color:var(--steel);margin-top:8px" onclick="crearYAsignarDueno()">➕ CREAR Y ASIGNAR</button>`;
   document.querySelector('#sec-detalle .card').appendChild(div);
+  filtrarDueno();
+}
+
+function filtrarDueno() {
+  const q = document.getElementById('buscar-dueno').value.trim().toLowerCase();
+  const lista = clientes.filter(c => (c.nombre || '').toLowerCase().includes(q));
+  document.getElementById('lista-dueno').innerHTML = lista.length
+    ? lista.map(c => `<div class="clicard" style="padding:10px;margin-bottom:6px" onclick="elegirDueno('${c.id}','${(c.nombre || '').replace(/'/g, '')}')">${c.nombre}</div>`).join('')
+    : '<div class="empty">Sin coincidencias</div>';
+}
+
+function elegirDueno(id, nombre) {
+  document.getElementById('sel-dueno').value = id;
+  document.getElementById('sel-dueno-txt').textContent = '✅ Seleccionado: ' + nombre;
 }
 
 async function confirmarDueno() {
