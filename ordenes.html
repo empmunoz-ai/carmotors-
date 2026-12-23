@@ -743,6 +743,10 @@ function aplicarBloqueo() {
   if (box) box.style.display = bloqueada ? 'none' : 'block';
     const btnRe = document.getElementById('btnreabrir');
   if (btnRe) btnRe.style.display = bloqueada ? 'inline-block' : 'none';
+    document.querySelectorAll('#det-items button, #det-items [onclick]').forEach(el => el.style.display = bloqueada ? 'none' : '');
+  document.querySelectorAll('[onclick="asignarDueno()"], [onclick="eliminarOrden()"]').forEach(el => el.style.display = bloqueada ? 'none' : '');
+  const boxDueno = document.getElementById('box-asignar-dueno');
+  if (boxDueno && bloqueada) boxDueno.remove();
 }
 </script>
 </body>
