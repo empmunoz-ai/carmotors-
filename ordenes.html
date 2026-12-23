@@ -770,6 +770,41 @@ function aplicarBloqueo() {
   document.querySelectorAll('[onclick="asignarDueno()"], [onclick="eliminarOrden()"]').forEach(el => el.style.display = bloqueada ? 'none' : '');
   const boxDueno = document.getElementById('box-asignar-dueno');
   if (boxDueno && bloqueada) boxDueno.remove();
+    const boxAb = document.getElementById('box-abonos');
+  if (boxAb) boxAb.style.display = bloqueada ? 'none' : 'block';
+  if (!bloqueada) cargarAbonos();
+}
+async function cargarAbonos() {
+  if (!ordenActual) return;
+  const cont = document.getElementById('lista-abonos');
+  if (!cont) return;
+  const [ab, it] = await Promise.all([
+    db.from('abonos').select('*').eq('orden_id', ordenActual.id).order('creado_en', { ascending: true }),
+    db.from('orden_items').select('subtotal').eq('orden_id', ordenActual.id)
+  ]);
+  const abonos = ab.data || [];
+  const totalOrden = (it.data || []).reduce((s, x) => s + Number(x.subtotal || 0), 0);
+  const abonado = abonos.reduce((s, x) => s + Number(x.monto || 0), 0);
+  const falta = Math.max(totalOrden - abonado, 0);
+  let html = '<div class="otr"><span>Total orden</span><span>' + fmt(totalOrden) + '</span></div>';
+  html += '<div class="otr"><span>Abonado</span><span>' + fmt(abonado) + '</span></div>';
+  html += '<div class="otf"><span>FALTA</span><span>' + fmt(falta) + '</span></div>';
+  html += abonos.map(a => '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px"><span>' + (a.fecha || '') + ' · ' + (a.metodo || '') + (a.nota ? ' · ' + a.nota : '') + '</span><span style="color:var(--orange);font-weight:700">' + fmt(a.monto) + '</span></div>').join('');
+  cont.innerHTML = html;
+}
+
+async function registrarAbono() {
+  if (!ordenActual) return;
+  if (ordenActual.estado === 'pagada') { alert('Esta orden ya está pagada.'); return; }
+  const monto = Number(document.getElementById('abono-monto').value);
+  if (!monto || monto <= 0) { alert('Escribe un monto mayor a cero.'); return; }
+  const metodo = document.getElementById('abono-metodo').value;
+  const nota = document.getElementById('abono-nota').value.trim();
+  const res = await db.from('abonos').insert({ orden_id: ordenActual.id, monto, metodo, nota: nota || null }).select().single();
+  if (res.error) { alert('Error: ' + res.error.message); return; }
+  document.getElementById('abono-monto').value = '';
+  document.getElementById('abono-nota').value = '';
+  cargarAbonos();
 }
 </script>
 </body>
