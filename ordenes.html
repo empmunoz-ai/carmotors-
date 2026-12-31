@@ -782,7 +782,7 @@ async function cargarAbonos() {
     inp.inputMode = 'numeric';
     inp.addEventListener('input', () => {
       const d = inp.value.replace(/\D/g, '');
-      inp.value = d ? Number(d).toLocaleString('es-CO') : '';
+            inp.value = d ? d.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : '';
     });
   }
   if (!ordenActual) return;
