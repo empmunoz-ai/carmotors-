@@ -819,18 +819,23 @@ async function cargarAbonos() {
   }
 }
 
+function fmtS(n) {
+  return '$' + Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
 async function registrarAbono() {
   if (!ordenActual) return;
   if (ordenActual.estado === 'pagada') { alert('Esta orden ya está pagada.'); return; }
-    const monto = Number(document.getElementById('abono-monto').value.replace(/\s/g, ''));
+  const monto = Number(document.getElementById('abono-monto').value.replace(/\s/g, ''));
   if (!monto || monto <= 0) { alert('Escribe un monto mayor a cero.'); return; }
   const metodo = document.getElementById('abono-metodo').value;
   const nota = document.getElementById('abono-nota').value.trim();
-  const res = await db.from('abonos').insert({ orden_id: ordenActual.id, monto, metodo, nota: nota || null }).select().single();
-  if (res.error) { alert('Error: ' + res.error.message); return; }
+  const { error } = await db.from('abonos').insert({ orden_id: ordenActual.id, monto: monto, metodo: metodo, nota: nota || null });
+  if (error) { alert('No se guardó el adelanto: ' + error.message); return; }
   document.getElementById('abono-monto').value = '';
   document.getElementById('abono-nota').value = '';
-  cargarAbonos();
+  await cargarAbonos();
+  alert('Adelanto guardado: ' + fmtS(monto));
 }
 </script>
 </body>
