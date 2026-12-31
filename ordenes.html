@@ -775,6 +775,16 @@ function aplicarBloqueo() {
   if (!bloqueada) cargarAbonos();
 }
 async function cargarAbonos() {
+  const inp = document.getElementById('abono-monto');
+  if (inp && !inp.dataset.fmt) {
+    inp.dataset.fmt = '1';
+    inp.type = 'text';
+    inp.inputMode = 'numeric';
+    inp.addEventListener('input', () => {
+      const d = inp.value.replace(/\D/g, '');
+      inp.value = d ? Number(d).toLocaleString('es-CO') : '';
+    });
+  }
   if (!ordenActual) return;
   const cont = document.getElementById('lista-abonos');
   if (!cont) return;
@@ -787,11 +797,12 @@ async function cargarAbonos() {
   const adelantado = adelantos.reduce((s, x) => s + Number(x.monto || 0), 0);
   const falta = Math.max(totalOrden - adelantado, 0);
 
-  let html = '<div class="otr"><span>Total orden</span><span>' + fmt(totalOrden) + '</span></div>';
-  html += '<div class="otr"><span>Adelantado</span><span>- ' + fmt(adelantado) + '</span></div>';
-  html += '<div class="otf"><span>FALTA</span><span>' + fmt(falta) + '</span></div>';
-  html += adelantos.map(a => '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px"><span>' + (a.fecha || '') + ' · ' + (a.metodo || '') + (a.nota ? ' · ' + a.nota : '') + '</span><span style="color:var(--orange);font-weight:700">' + fmt(a.monto) + '</span></div>').join('');
-  cont.innerHTML = html;
+  if (adelantos.length) {
+    cont.innerHTML = '<div style="font-size:12px;color:var(--muted);margin-bottom:6px">Adelantos registrados</div>' +
+      adelantos.map(a => '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px"><span>' + (a.fecha || '') + ' · ' + (a.metodo || '') + (a.nota ? ' · ' + a.nota : '') + '</span><span style="color:var(--orange);font-weight:700">' + fmt(a.monto) + '</span></div>').join('');
+  } else {
+    cont.innerHTML = '<div style="font-size:13px;color:var(--muted)">Sin adelantos todavía.</div>';
+  }
 
   const box = document.getElementById('det-total');
   if (box) {
@@ -804,9 +815,9 @@ async function cargarAbonos() {
     rt.innerHTML = adelantado > 0
       ? '<div class="otr" style="margin-top:8px"><span>Adelantado</span><span>- ' + fmt(adelantado) + '</span></div><div class="otf"><span>FALTA</span><span>' + fmt(falta) + '</span></div>'
       : '';
-    document.getElementById('det-total').style.display = 'block';
+    box.style.display = 'block';
   }
-    }
+}
 
 async function registrarAbono() {
   if (!ordenActual) return;
