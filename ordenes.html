@@ -822,7 +822,7 @@ async function cargarAbonos() {
 async function registrarAbono() {
   if (!ordenActual) return;
   if (ordenActual.estado === 'pagada') { alert('Esta orden ya está pagada.'); return; }
-  const monto = Number(document.getElementById('abono-monto').value);
+    const monto = Number(document.getElementById('abono-monto').value.replace(/\s/g, ''));
   if (!monto || monto <= 0) { alert('Escribe un monto mayor a cero.'); return; }
   const metodo = document.getElementById('abono-metodo').value;
   const nota = document.getElementById('abono-nota').value.trim();
